@@ -85,7 +85,7 @@ kaiqiu-pc/
 - `pages/index.vue` 与 `pages/matches/index.vue` 由服务端先取首屏数据，客户端定位变化后再刷新同城结果。
 - `pages/search.vue` 切换 Tab 时只保留 `tab` 参数，并按 `activeTab` 重新挂载子组件，避免不同搜索类型串参。
 - `components/search/**` 在 URL 已带查询参数时可直接服务端出结果，初始化完成后才回写 URL。
-- `nuxt.config.js` 已为 `/`、`/matches`、`/search`、`/scores`、`/arenas`、`/coaches`、`/umpires`、`/rankings` 配置 SWR。
+- `nuxt.config.js` 已为首页配置 `no-store`，避免赛事首屏 HTML 长期滞留；`/matches`、`/search`、`/scores`、`/arenas`、`/coaches`、`/umpires`、`/rankings` 继续配置 SWR。
 - `components/match/MatchGameDetailModal.vue` 顶部对阵选手在存在 `uid` 时可直接跳转到 `/scores/:uid`。
 
 ## 运行方式
@@ -156,4 +156,3 @@ npm run start
 - 当前仓库没有 `lint` 脚本，也没有 `test` 脚本。
 - 项目以查询体验为中心，页面逻辑通常直接围绕当前页面组织，而不是强制抽成统一 service 层。
 - 城市定位相关能力集中在 `composables/useCity.js`，比赛、球馆、教练、积分、榜单等页面都会依赖它。
-

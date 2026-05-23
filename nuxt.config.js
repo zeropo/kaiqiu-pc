@@ -53,7 +53,7 @@ export default defineNuxtConfig(() => ({
   },
   nitro: {
     routeRules: {
-      '/': { swr: 60 },
+      '/': { headers: { 'cache-control': 'no-store, max-age=0, must-revalidate' } },
       '/matches': { swr: 180 },
       '/search': { swr: 120 },
       '/scores': { swr: 180 },

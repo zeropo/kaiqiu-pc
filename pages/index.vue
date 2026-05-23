@@ -113,6 +113,7 @@ useHead({
   title: '开球网',
   titleTemplate: null
 })
+useResponseHeader('Cache-Control', 'no-store, max-age=0, must-revalidate')
 
 const { $api } = useNuxtApp()
 const { city, lat, lng, switchVersion } = useCity()
@@ -165,4 +166,3 @@ onMounted(async () => {
   loadingUsers.value = false
 })
 </script>
-

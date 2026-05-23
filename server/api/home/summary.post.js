@@ -3,7 +3,7 @@ import { okOrThrow } from '../_utils/form'
 import proxy from '../_utils/request'
 
 const HOME_CACHE_MAX_AGE = 60
-const HOME_SUMMARY_CACHE_VERSION = 'v2'
+const HOME_SUMMARY_CACHE_VERSION = 'v3'
 const FEATURED_PLAYERS_CITY = '-1'
 const FEATURED_PLAYERS_INDEX = 11111
 const MATCH_PAGE_LIMIT = 2
@@ -78,12 +78,12 @@ function getMatchState(match, now = new Date()) {
 }
 
 function compareHomeMatches(a, b) {
-  const distanceDiff = parseDistance(a) - parseDistance(b)
-  if (distanceDiff !== 0) return distanceDiff
-
   const startA = parseChinaDateTime(a?.starttime)?.getTime() ?? Infinity
   const startB = parseChinaDateTime(b?.starttime)?.getTime() ?? Infinity
   if (startA !== startB) return startA - startB
+
+  const distanceDiff = parseDistance(a) - parseDistance(b)
+  if (distanceDiff !== 0) return distanceDiff
 
   const gradeDiff = parseGrade(b) - parseGrade(a)
   if (gradeDiff !== 0) return gradeDiff
