@@ -152,25 +152,75 @@ const parseDistance = (match, fallback = Infinity) => {
   return Number.isFinite(textValue) ? textValue : fallback
 }
 
+const MATCH_END_GRACE_HOURS = 12
+
+const normalizeText = (value) => String(value ?? '').trim()
+
+const parseChinaDateTime = (value) => {
+  const text = normalizeText(value)
+  if (!text || text === '0') return null
+
+  if (/^\d{10}$/.test(text)) {
+    const date = new Date(Number(text) * 1000)
+    return Number.isNaN(date.getTime()) ? null : date
+  }
+
+  if (/^\d{13}$/.test(text)) {
+    const date = new Date(Number(text))
+    return Number.isNaN(date.getTime()) ? null : date
+  }
+
+  const normalized = text.replace(/\//g, '-').replace(' ', 'T')
+  const withTime = /^\d{4}-\d{2}-\d{2}$/.test(normalized) ? `${normalized}T00:00` : normalized
+  const date = new Date(`${withTime}+08:00`)
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
 const parseTime = (match, fallback = Infinity) => {
-  const value = new Date(match?.starttime || '').getTime()
+  const value = parseChinaDateTime(match?.starttime)?.getTime()
   return Number.isFinite(value) ? value : fallback
 }
 
 const isRecommended = (match) => parseGrade(match) > 0
 
-const isHistoryMatch = (match) => {
-  const status = String(match?.status || '')
-  if (status.includes('积分已计算')) return true
-  if (status.includes('已结束') && !status.includes('报名已结束')) return true
+const getMatchState = (match, now = new Date()) => {
+  const status = normalizeText(match?.status)
+  const ifend = normalizeText(match?.ifend)
+  const start = parseChinaDateTime(match?.starttime)
+  const deadline = parseChinaDateTime(match?.deadline)
+  const end = parseChinaDateTime(match?.endtime)
+  const nowTime = now.getTime()
 
-  const endFlag = match?.ifend
-  if (endFlag !== undefined && endFlag !== null && endFlag !== '') {
-    return String(endFlag) !== '0'
+  if (ifend && ifend !== '0') return { ended: true, status: status || '已结束' }
+  if (status.includes('积分已计算')) return { ended: true, status }
+  if (status.includes('已结束') && !status.includes('报名已结束')) return { ended: true, status }
+
+  if (end && nowTime > end.getTime()) return { ended: true, status: '已结束' }
+
+  if (start) {
+    const endGraceTime = start.getTime() + MATCH_END_GRACE_HOURS * 60 * 60 * 1000
+    if (nowTime > endGraceTime) return { ended: true, status: '已结束' }
+    if (nowTime >= start.getTime()) return { ended: false, status: '比赛中' }
   }
 
-  return false
+  if (deadline && nowTime > deadline.getTime()) {
+    return { ended: false, status: '报名已结束' }
+  }
+
+  return { ended: false, status: status || '报名中' }
 }
+
+const normalizeMatchState = (match) => {
+  const state = getMatchState(match)
+  return {
+    ...match,
+    status: state.status,
+    displayStatus: state.status,
+    _ended: state.ended
+  }
+}
+
+const isHistoryMatch = (match) => match?._ended || getMatchState(match).ended
 
 const compareDistanceAsc = (a, b) => parseDistance(a) - parseDistance(b)
 const compareDistanceDesc = (a, b) => parseDistance(b, -Infinity) - parseDistance(a, -Infinity)
@@ -260,7 +310,7 @@ const { data: initialListState } = await useAsyncData(() => `matches-page:${acti
     })
 
     const rows = Array.isArray(res?.data?.data) ? res.data.data : []
-    const nextList = dedupeMatches(rows)
+    const nextList = dedupeMatches(rows.map(normalizeMatchState))
     const currentPage = Number(res?.data?.current_page)
     const lastPage = Number(res?.data?.last_page)
     const resolvedCurrentPage = Number.isFinite(currentPage) && currentPage > 0 ? currentPage : 1
@@ -313,7 +363,8 @@ const load = async (p = 1) => {
 
     const rows = Array.isArray(res?.data?.data) ? res.data.data : []
     const previousCount = rawList.value.length
-    const nextList = isFirstPage ? dedupeMatches(rows) : dedupeMatches(rawList.value.concat(rows))
+    const nextRows = rows.map(normalizeMatchState)
+    const nextList = isFirstPage ? dedupeMatches(nextRows) : dedupeMatches(rawList.value.concat(nextRows))
 
     const currentPage = Number(res?.data?.current_page)
     const lastPage = Number(res?.data?.last_page)
