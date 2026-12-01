@@ -1,0 +1,14 @@
+package.json
+  h_076f19a7237d68 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5+huawei.3",
+  "base_commit_sha": "6a364974ca3afda74403df4e8e9a4d6728930622",
+  "prompts": {},
+  "humans": {
+    "h_076f19a7237d68": {
+      "author": "zeropo <zeropochan@outlook.com>"
+    }
+  }
+}
