@@ -1,0 +1,14 @@
+pages/matches/index.vue
+  h_076f19a7237d68 155-178,180,186-192,194-207,210,213-224,313,366-367
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5+huawei.3",
+  "base_commit_sha": "75b47caa07fc9ac94caa3e63111daf0f0c4fa752",
+  "prompts": {},
+  "humans": {
+    "h_076f19a7237d68": {
+      "author": "zeropo <zeropochan@outlook.com>"
+    }
+  }
+}
