@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node --use-system-ca ./node_modules/nuxt/bin/nuxt.mjs dev --port 3000",
-    "build": "node --use-system-ca ./node_modules/nuxt/bin/nuxt.mjs build",
+    "build": "nuxt build",
     "start": "node --use-system-ca ./node_modules/nuxt/bin/nuxt.mjs start",
     "preview": "node --use-system-ca ./node_modules/nuxt/bin/nuxt.mjs preview"
   },
